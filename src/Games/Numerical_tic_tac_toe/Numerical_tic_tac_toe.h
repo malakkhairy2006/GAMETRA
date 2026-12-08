@@ -10,7 +10,7 @@
 #ifndef NUMERICAL_TIC_TAC_TOE_H
 #define NUMERICAL_TIC_TAC_TOE_H
 
-#include "../../BoardGame_Framework.h"
+#include "BoardGame_Framework.h"
 #include <vector>
 #include <string>
 #include <memory>
