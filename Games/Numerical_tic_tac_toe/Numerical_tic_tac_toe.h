@@ -24,9 +24,15 @@ using namespace std ;
 
 class Numerical_Board : public bgf::Board<int> {
 
+private : 
+// store numbers used before
+vector<int> usedNumbers;
+// check if num used before or not 
+bool isNumberUsed(int num) const;
+
 public : 
 
-Numerical_Board() : bgf::Board<int>(3,3,0) {}
+Numerical_Board() ; 
 
 bool update_board(const bgf::Move<int>& move) override; //update
 bool is_win(const bgf::Player<int>& player) const override; // check which player won 
