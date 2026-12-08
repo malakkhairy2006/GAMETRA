@@ -13,6 +13,9 @@
 #include "BoardGame_Framework.h"
 #include <vector>
 #include <string>
+#include <memory>
+#include <array>
+#include <optional>
 
 using namespace std ;
 
@@ -32,4 +35,23 @@ bool is_draw(const bgf::Player<int>& player) const override; //check التعا�
 
 //2. Numerical_UI Class
 //***********************************
+class Numerical_UI : public bgf::ConsoleUI<int> {
 
+private:
+//0 is blank not even or odd
+    vector<int> odd_nums;  // (1, 3, 5, 7, 9)
+    vector<int> even_nums; // (2, 4, 6, 8)
+
+void display_available_nums(const bgf::Player<int>& player) const ; // available options
+int get_valid_num(const bgf::Player<int>& player ) ; // make user choose then check if correct
+
+
+public :
+ Numerical_UI();
+~Numerical_UI() = default;
+
+ shared_ptr< bgf::Player<int>> create_player(const string&name , int symbol , bgf::PlayerType type );
+array<shared_ptr<bgf::Player<int>>, 2> setup_players() override;
+optional<bgf::Move<int>> get_human_move(const bgf::Player<int>& player) override;
+};
+#endif //NUMERICAL_TIC_TAC_TOE_H
