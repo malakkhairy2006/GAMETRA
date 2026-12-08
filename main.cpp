@@ -3,9 +3,10 @@
 #include <memory>
 #include <limits>
 
-#include "Numerical_Tic_Tac_Toe.h"
-// #include "Obstacles_Tic_Tac_Toe.h"
-// #include "Infinity_Tic_Tac_Toe.h"
+#include "BoardGame_Framework.h"
+#include "Games/Numerical_tic_tac_toe/Numerical_tic_tac_toe.h"
+// #include "Games/Obstacles_Tic_Tac_Toe/Obstacles_Tic_Tac_Toe.h"
+// #include "Games/Infinity_Tic_Tac_Toe/Infinity_Tic_Tac_Toe.h"
 
 using namespace std;
 
