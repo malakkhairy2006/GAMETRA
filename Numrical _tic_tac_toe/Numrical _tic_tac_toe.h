@@ -7,5 +7,7 @@
  * - `Numerical_UI`: A user interface class tailored to this game's setup and player interaction.
  */
 #ifndef Numrical _tic_tac_toe.h
-# define Numrical _tic_tac_toe.h
-  
+#define Numrical _tic_tac_toe.h
+
+
+#include "BoardGame_classes.h"
