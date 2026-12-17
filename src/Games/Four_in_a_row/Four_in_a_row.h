@@ -1,63 +1,67 @@
 
-#pragma once
+/**
+ * @file Four_in_a_Row.h
+ * @brief Defines the Four-in-a-row game specific classes.
+ *
+ * This file provides:
+ * - `Four_Board`: A specialized board class for the Four-in-a-row game.
+ * - `Four_UI`: A user interface class tailored to this game's setup and player interaction.
+ */
+#ifndef FOUR_IN_A_ROW_H
+#define FOUR_IN_A_ROW_H
 
-#include "BoardGame_Framework.h"
-
-#include <memory>
+#include "../../../include/BoardGame_Framework.h"
 #include <vector>
 #include <string>
+#include <memory>
+#include <array>
+#include <optional>
 
-class FourInARowBoard : public bgf::Board<char> {
+using namespace std;
+
+// 1. Four_Board Class
+//**************************************
+
+class Four_Board : public bgf::Board<char>
+{
 private:
-    static constexpr char BLANK = ' ';
-
-    // Find the lowest empty row in a column.
-    int find_available_row(int col) const;
-
-    // Check four connected cells in a direction.
-    bool check_direction(
-        int row,
-        int col,
-        int dr,
-        int dc,
-        char symbol
-    ) const;
+    // check if a symbol has four in a row
+    bool has_four(char symbol) const;
 
 public:
-    FourInARowBoard();
+    Four_Board();
 
-    bool update_board(
-        const bgf::Move<char>& move
-    ) override;
+    bool update_board(const bgf::Move<char>& move) override; // update board
+    bool is_win(const bgf::Player<char>& player) const override; // check which player won
+    bool is_lose(const bgf::Player<char>& player) const override; // check if the other player won
+    bool is_draw(const bgf::Player<char>& player) const override; // check التعادل
 
-    bool undo_move(
-        const bgf::Move<char>& move
-    ) override;
-
-    bool is_win(
-        const bgf::Player<char>& player
-    ) const override;
-
-    bool is_draw(
-        const bgf::Player<char>& player
-    ) const override;
-
-    std::unique_ptr<bgf::Board<char>> clone() const override;
-
-    std::vector<bgf::Move<char>>
-    get_valid_moves(char symbol) const override;
+    vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
+// 2. Four_UI Class
+//***********************************
 
-class FourInARowConsoleUI : public bgf::ConsoleUI<char> {
+class Four_UI : public bgf::ConsoleUI<char>
+{
+private:
+    bgf::PlayerType prompt_player_type_no_ai(const string& label);
+
 public:
-    FourInARowConsoleUI();
+    Four_UI();
+    ~Four_UI() = default;
 
-    std::array<std::shared_ptr<bgf::Player<char>>, 2>
-    setup_players() override;
+    shared_ptr<bgf::Player<char>> create_player(
+        const string& name,
+        char symbol,
+        bgf::PlayerType type
+    );
 
-    std::optional<bgf::Move<char>>
-    get_human_move(
+    array<shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+
+    optional<bgf::Move<char>> get_human_move(
         const bgf::Player<char>& player
     ) override;
 };
+
+#endif // FOUR_IN_A_ROW_H
