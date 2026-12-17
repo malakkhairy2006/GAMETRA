@@ -1,198 +1,329 @@
-# GAMETRA — Board Games Collection
+# GAMETRA — Modern Board Games Collection
 
-GAMETRA is a C++17 board-games application built on the supplied `BoardGame_Framework.h` framework.
+GAMETRA is a C++17 board-games application developed for the Object-Oriented Programming coursework at the Faculty of Computers and Artificial Intelligence, Cairo University (FCAI-CU). It brings eleven different board games together in one project, with both a console interface and a native Windows GUI.
 
-## 1. Games included
+The project is built around the supplied `BoardGame_Framework.h`, which separates game rules, players, the game engine, and user-interface code.
 
-The application menu contains:
+## 👤 Author
 
-1. SUS
-2. Four-in-a-Row
-3. 5x5 Tic-Tac-Toe
-4. Word Tic-Tac-Toe
-5. Misere Tic-Tac-Toe
-6. Diamond Tic-Tac-Toe
-7. 4x4 Tic-Tac-Toe
-8. Pyramid Tic-Tac-Toe
-9. Numerical Tic-Tac-Toe
-10. Obstacles Tic-Tac-Toe
-11. Infinity Tic-Tac-Toe
+**Malak Khairy**
+- **Student ID:** 20251414
+- **Section/Lab:** S3 / S4, Lab 3
+- **Work arrangement:** Individual project
 
-The console and Windows GUI use the shared game framework. Available player types depend on the selected game's implementation. Smart AI is implemented for SUS, Four-in-a-Row, Numerical, Obstacles, and Infinity Tic-Tac-Toe. The SUS AI uses a complete minimax search with alpha-beta pruning; the Four-in-a-Row AI uses depth-limited minimax with alpha-beta pruning and a board-position heuristic.
+## 🎓 Academic Context
 
-## Smart AI notes (Task 6)
+- **Course:** Object-Oriented Programming
+- **Institution:** Faculty of Computers and Artificial Intelligence, Cairo University (FCAI-CU)
+- **Framework:** `BoardGame_Framework.h`
 
-- **SUS:** The Smart AI searches the remaining legal moves until the board is full. It uses minimax to maximize its final score difference (`its score - opponent score`) and alpha-beta pruning to avoid exploring branches that cannot affect the decision.
-- **Four-in-a-Row:** The Smart AI uses depth-limited minimax (five plies after each candidate move) with alpha-beta pruning. Its evaluation function rewards central-column control and promising groups of two or three connected pieces, while penalizing opponent threats. Immediate wins and losses are checked before the heuristic evaluation.
-- In both games, the Smart AI is selected as player type **3. Smart AI** in the console, or **Smart AI** in the Windows GUI player-type list.
+## 🌟 Project Overview
 
-The Four-in-a-Row search is intentionally depth-limited, so it is a strong heuristic opponent rather than a proof of perfect play. Make sure you understand the search, evaluation, and pruning logic before demonstrating it.
+GAMETRA includes:
 
-## 2. Requirements
+- Eleven playable board games in one application.
+- A console application that runs on Windows, Linux, and macOS (subject to compiler compatibility).
+- A native Windows GUI with a refreshed purple/lavender interface.
+- Human and Random player modes, plus Smart AI for selected games.
+- A shared game engine and common board/player abstractions.
+- A separate implementation folder for each game.
 
-### Windows
+## 🎮 Games Included
 
-Choose one of these C++ development environments:
+| # | Game | Description |
+|---:|---|---|
+| 1 | **SUS** | A strategic game where players build SUS combinations and score points. |
+| 2 | **Four-in-a-Row** | Connect four pieces in a row, column, or diagonal. |
+| 3 | **5x5 Tic-Tac-Toe** | A larger Tic-Tac-Toe board with its own winning rules. |
+| 4 | **Word Tic-Tac-Toe** | Form valid words by placing letters on the board. |
+| 5 | **Misere Tic-Tac-Toe** | Avoid completing the losing line. |
+| 6 | **Diamond Tic-Tac-Toe** | Play Tic-Tac-Toe on a diamond-shaped board. |
+| 7 | **4x4 Tic-Tac-Toe** | A piece-moving variation played on a 4x4 board. |
+| 8 | **Pyramid Tic-Tac-Toe** | A Tic-Tac-Toe variation using a pyramid-shaped board. |
+| 9 | **Numerical Tic-Tac-Toe** | Use numbers instead of X and O to reach the target sum. |
+| 10 | **Obstacles Tic-Tac-Toe** | Play around blocked cells on the board. |
+| 11 | **Infinity Tic-Tac-Toe** | A Tic-Tac-Toe variation with its own board and move rules. |
 
-- **Recommended:** Windows 10/11, CMake 3.15 or newer, and Visual Studio 2022 with the **Desktop development with C++** workload (MSVC compiler and Windows SDK).
-- Alternatively: MSYS2 with the **UCRT64** environment, GCC, and CMake installed.
+The exact rules and valid moves are implemented in each game's source files.
 
-No Qt or other third-party GUI framework is required. The GUI target is a native Windows application and is only generated on Windows.
+## 🤖 Player Types and Smart AI
 
-### Linux
+Depending on the selected game, players can be:
 
-CMake 3.15 or newer and a C++17 compiler such as GCC or Clang are required. The console application can be built on Linux; the native Windows GUI target is not built there.
+- **Human** — makes moves manually.
+- **Random** — selects a legal move automatically.
+- **Smart AI** — uses a game-specific strategy where implemented.
 
-## 3. Windows installation — Visual Studio 2022 (step by step)
+Smart AI is available for **SUS, Four-in-a-Row, Numerical Tic-Tac-Toe, Obstacles Tic-Tac-Toe, and Infinity Tic-Tac-Toe**.
 
-### Step 1 — Install the tools
+### Smart AI implementation notes
 
-1. Install **Visual Studio 2022 Community**.
-2. In Visual Studio Installer, select **Desktop development with C++**.
-3. Make sure the MSVC C++ build tools, Windows 10/11 SDK, and C++ CMake tools are selected.
-4. Install CMake 3.15 or newer if it was not installed with Visual Studio.
-5. Restart the terminal after installation so Windows can find `cmake`.
+- **SUS:** Uses minimax with alpha-beta pruning and searches the remaining legal moves to maximize the final score difference.
+- **Four-in-a-Row:** Uses depth-limited minimax with alpha-beta pruning and a board-position heuristic. The search checks immediate wins and losses and evaluates promising connected pieces and central-column control.
 
-### Step 2 — Extract the project
+The Four-in-a-Row AI is depth-limited, so it is a heuristic opponent rather than a guarantee of perfect play.
 
-1. Extract the submitted ZIP file to a normal writable folder, for example `C:\GAMETRA`.
-2. Open the extracted `GAMETRA` project folder. It should contain `CMakeLists.txt`, `dic.txt`, `include`, `src`, and `gui`.
+## 🖥️ Application Interfaces
 
-### Step 3 — Open a terminal in the project folder
+### Windows GUI
 
-In File Explorer, open the `GAMETRA` folder, click the address bar, type `powershell`, and press Enter.
+The GUI is a native Windows desktop application built with the Win32 API. It provides:
 
-### Step 4 — Configure the project
+- A game selector.
+- Separate player-type selectors.
+- A **Start New Game** action.
+- A visual board with clickable cells.
+- Turn and game-result status.
+- Letter/number selection for games that require it.
+- Automatic turns for Random and Smart AI players.
 
-Run:
+For the 4x4 moving variation, select one of your pieces first, then select its destination. For Word and Numerical Tic-Tac-Toe, choose the letter or number before clicking a cell.
 
-```powershell
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
-```
+### Console Application
 
-This creates the Visual Studio build files inside the `build` folder. If CMake reports that the Visual Studio generator is unavailable, install the Visual Studio C++ workload and try again.
+The console application displays a numbered game menu. Select a game, configure the players when prompted, and follow the on-screen instructions to make moves.
 
-### Step 5 — Compile the application
+## 🖼️ Supported Platforms
 
-Run:
+| Platform | Console | Native GUI |
+|---|---:|---:|
+| Windows 10/11 | Yes | Yes |
+| Linux | Yes | Not included |
+| macOS | Yes, subject to compiler compatibility | Not included |
 
-```powershell
-cmake --build build --config Release
-```
+The GUI uses Windows-specific APIs and is only generated when CMake configures the project on Windows.
 
-Wait for the build to finish. The console and Windows GUI executables should be generated in the build output folders.
+---
 
-### Step 6 — Install the application files
+## 🚀 Building and Running GAMETRA
 
-Run this once:
+The project uses **CMake 3.20 or newer** and **C++17**. The build places the generated executable(s) in the project root directory, rather than inside `build`.
 
-```powershell
-cmake --install build --config Release --prefix "$PWD\installed"
-```
+### 🪟 Windows — MSYS2 UCRT64 (GCC)
 
-CMake copies the executable(s) and the required `dic.txt` file into the `installed\bin` folder.
+#### Prerequisites
 
-### Step 7 — Run the console game
+Install:
+- CMake 3.20+
+- MSYS2
+- The MSYS2 UCRT64 GCC toolchain
+- `mingw32-make`
 
-Run:
-
-```powershell
-Set-Location .\installed\bin
-.\gametra.exe
-```
-
-The GAMETRA menu will appear. Enter the number of the game you want to play. Follow the prompts to select player types and make moves.
-
-### Step 8 — Run the Windows GUI
-
-From the same `installed\bin` folder, run:
-
-```powershell
-.\gametra_gui.exe
-```
-
-Choose a game and player types, press **New Game**, and interact with the board. Some games require selecting a token/letter/number before selecting a cell; Four-in-a-Row uses column selection.
-
-**Important:** Run the application with `installed\bin` as the current working directory so Word Tic-Tac-Toe can locate `dic.txt`. If you open the executable by double-clicking it and Word Tic-Tac-Toe cannot find its dictionary, launch it using the PowerShell commands above.
-
-## 4. Windows installation — MSYS2 UCRT64 (alternative)
-
-1. Install MSYS2.
-2. Open the **MSYS2 UCRT64** terminal.
-3. Install the compiler and CMake if they are not already installed:
+Open the **MSYS2 UCRT64** terminal and install the required packages:
 
 ```bash
-pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-make
 ```
 
-4. Navigate to the extracted project folder. Example:
+#### 1. Open the project directory
+
+Navigate to the folder containing `CMakeLists.txt`. For example:
 
 ```bash
 cd /c/GAMETRA
 ```
 
-5. Configure and build:
+#### 2. Configure the project
 
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build -G "MinGW Makefiles" \
+  -DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe
+```
+
+#### 3. Build both applications
+
+```bash
 cmake --build build
 ```
 
-6. Install:
+On Windows, CMake builds:
+- `gametra.exe` — console application.
+- `gametra_gui.exe` — Windows GUI application.
+
+Both executables are placed in the **project root directory**.
+
+#### 4. Run the GUI
 
 ```bash
-cmake --install build --prefix "$PWD/installed"
+./gametra_gui.exe
 ```
 
-7. Run from the installation folder:
+#### 5. Run the console application
 
 ```bash
-cd installed/bin
 ./gametra.exe
 ```
 
-If the GUI target was built successfully, run `./gametra_gui.exe` from the same folder.
+Run the applications with the project root as the working directory so Word Tic-Tac-Toe can locate `dic.txt`.
 
-## 5. Linux — console build
+#### 6. Rebuild after changing the source code
 
-From the project folder, run:
+```bash
+cmake --build build
+```
+
+Close the application before rebuilding if Windows reports that the executable is in use.
+
+### 🪟 Windows — Visual Studio 2022 (MSVC)
+
+#### Prerequisites
+
+- Visual Studio 2022
+- **Desktop development with C++** workload
+- Windows 10/11 SDK
+- CMake 3.20+
+
+Open PowerShell in the project root and configure:
+
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+```
+
+Build the Release configuration:
+
+```powershell
+cmake --build build --config Release
+```
+
+The generated `gametra.exe` and `gametra_gui.exe` are placed in the project root. Run either application from that directory:
+
+```powershell
+.\gametra_gui.exe
+```
+
+or:
+
+```powershell
+.\gametra.exe
+```
+
+### 🐧 Linux — Console Application
+
+The native Windows GUI is not built on Linux. To build the console application, install CMake and a C++17 compiler, then run these commands from the project root:
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-cmake --install build --prefix "$PWD/installed"
-cd installed/bin
 ./gametra
 ```
 
-The native Windows GUI is not available in this Linux build.
+### 🍎 macOS — Console Application
 
-## 6. How to play
+Install Xcode Command Line Tools and CMake, then run:
 
-- **Console:** select a game from the menu, enter player names/types when prompted, and follow the move instructions. Coordinates are 0-based where the game requests row and column values.
-- **GUI:** select a game and player types, press **New Game**, and click the board. Follow any token/letter/number selection prompts shown by the interface.
-- **Word Tic-Tac-Toe:** the game reads its word list from `dic.txt`. Keep this file in the same `installed/bin` folder as the executable and launch the game with that folder as the working directory.
+```bash
+xcode-select --install
+brew install cmake
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./gametra
+```
 
-## 7. Project structure
+The native Windows GUI requires Windows-specific APIs and is not available in this build.
 
-- `include/` — supplied framework and shared player setup.
-- `src/main.cpp` — console application menu.
-- `src/Games/` — individual game board, move, player, and UI implementations.
-- `gui/WinMain.cpp` — native Windows GUI entry point.
-- `dic.txt` — dictionary used by Word Tic-Tac-Toe.
-- `CMakeLists.txt` — build and installation configuration.
-- `TEAM.txt` — project author and work information.
+---
 
-## 8. Build troubleshooting
+## 🕹️ How to Play
 
-- **`cmake` is not recognized:** install CMake, restart the terminal, and verify that CMake is added to PATH.
-- **No C++ compiler is found:** install the Visual Studio 2022 Desktop development with C++ workload, or use the MSYS2 UCRT64 terminal with its GCC package installed.
-- **The GUI target is missing:** the GUI target is generated only when configuring on Windows.
-- **Word Tic-Tac-Toe reports that `dic.txt` cannot be opened:** confirm that `dic.txt` exists in `installed/bin` and launch the executable with `installed/bin` as the current working directory.
-- **Need a clean rebuild:** delete the `build` folder, then repeat the configure and build commands.
+### Console
 
-## 9. Development notes
+1. Run `gametra`.
+2. Select a game by entering its menu number.
+3. Enter player names and select player types when prompted.
+4. Follow the game's instructions to enter moves.
+5. Continue until a player wins or the game ends in a draw.
 
-- The project is maintained as an individual C++ learning project.
-- Build outputs belong in the local `build` and `installed` directories; they are generated automatically and are not part of the source code.
-- The supplied `include/BoardGame_Framework.h` is used as the common framework. Game-specific behavior is implemented in derived classes under `src/Games/`.
+### Windows GUI
+
+1. Run `gametra_gui.exe` from the project root.
+2. Choose a game from the game selector.
+3. Choose a player type for each player.
+4. Press **Start New Game**.
+5. Click the board cells to make moves.
+6. Follow the status message and any letter/number selection prompts.
+
+### Word Tic-Tac-Toe dictionary
+
+Word Tic-Tac-Toe uses the `dic.txt` file. Keep it in the project root and launch the application with the project root as its working directory.
+
+## 📁 Project Directory Structure
+
+```text
+GAMETRA/
+├── gui/
+│   └── WinMain.cpp
+├── include/
+│   ├── BoardGame_Framework.h
+│   └── PlayerSetup.h
+├── src/
+│   ├── main.cpp
+│   └── Games/
+│       ├── SUS/
+│       ├── Four_in_a_row/
+│       ├── FiveByFive_Tic_Tac_Toe/
+│       ├── Word_Tic_Tac_Toe/
+│       ├── Misere_Tic_Tac_Toe/
+│       ├── Diamond_Tic_Tac_Toe/
+│       ├── FourByFour_Tic_Tac_Toe/
+│       ├── Pyramid_Tic_Tac_Toe/
+│       ├── Numerical_tic_tac_toe/
+│       ├── Obstacles_Tic_Tac_Toe/
+│       └── Infinity_Tic_Tac_Toe/
+├── CMakeLists.txt
+├── dic.txt
+├── README.md
+└── TEAM.txt
+```
+
+### Main Components
+
+- **`include/BoardGame_Framework.h`** — shared board, player, UI, move, and game-engine abstractions.
+- **`include/PlayerSetup.h`** — shared console player setup helpers.
+- **`src/Games/`** — game-specific board logic and player/UI implementations.
+- **`src/main.cpp`** — console application menu and game launchers.
+- **`gui/WinMain.cpp`** — native Windows GUI.
+- **`dic.txt`** — word list used by Word Tic-Tac-Toe.
+- **`CMakeLists.txt`** — CMake build configuration.
+- **`TEAM.txt`** — project author and work information.
+
+## 🧰 Build Configuration
+
+The CMake configuration:
+
+- Requires CMake 3.20.
+- Uses the C++17 standard.
+- Compiles the game implementations into a shared static library.
+- Builds the console application on all supported desktop platforms.
+- Builds the native GUI target only on Windows.
+- Places generated executables in the project root.
+- Keeps the `build/` directory for generated CMake build files.
+- Installs the applications and `dic.txt` into an optional `bin/` installation directory.
+
+## 🔧 Troubleshooting
+
+- **`cmake` is not recognized:** Install CMake and add it to PATH, then reopen the terminal.
+- **No C++ compiler is found:** Install the Visual Studio C++ workload or use the MSYS2 UCRT64 terminal with GCC installed.
+- **The GUI executable is missing:** The GUI target is only generated when configuring on Windows.
+- **`dic.txt` cannot be opened:** Run the application with the project root as the working directory and make sure `dic.txt` is present there.
+- **A source file was added but is not included:** The game source list uses `GLOB CONFIGURE_DEPENDS`; rerun CMake configuration if necessary.
+- **The executable cannot be overwritten:** Close the running GAMETRA process and build again.
+- **Need a clean build:** Delete the `build/` directory, then rerun the configure and build commands.
+
+## 📚 Project Purpose
+
+GAMETRA was developed to apply Object-Oriented Programming concepts to a collection of playable board games. The shared framework demonstrates abstraction, inheritance, polymorphism, encapsulation, and separation between game logic and user-interface code.
+
+
+## One-click Windows build and install
+
+On Windows, double-click `BUILD_AND_INSTALL.bat`. It configures the project with CMake,
+builds the console and native GUI executables, and installs them into `installed/bin/`.
+Required: CMake and a working C++ toolchain (Visual Studio C++ workload or MinGW).
+
+- `installed/bin/gametra.exe` — console version
+- `installed/bin/gametra_gui.exe` — Windows GUI version
+
+The GUI target is Windows-only. On Linux/macOS, CMake builds the console version only.
+Both interfaces show game instructions before play. The console shows the points summary
+after each match; the GUI displays the current match points in its status line. A win awards
+3 points and a draw awards 1 point to each player.
