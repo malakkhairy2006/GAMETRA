@@ -1,5 +1,5 @@
 
-#include "Numerical_tic_tac_toe.h"
+#include "Numerical_Tic_Tac_Toe.h"
 
 #include <algorithm>
 #include <iostream>
