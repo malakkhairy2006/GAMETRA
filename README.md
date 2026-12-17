@@ -1,52 +1,34 @@
 # GAMETRA
-A Universe of Board Games.
+A universe of board games, built on the course `BoardGame_Framework.h` (unchanged).
 
-## Project status
-This repository contains the console implementation currently included in the submitted archive:
-- Numerical Tic-Tac-Toe
-- Obstacles Tic-Tac-Toe
-- Infinity Tic-Tac-Toe
+## Games
+SUS, Four-in-a-Row, 5x5, Word, Misere, Diamond, 4x4, Pyramid, Numerical, Obstacles, Infinity.
+Every game supports Human and Random players. Numerical, Obstacles and Infinity also have a Smart AI.
 
-The supplied `BoardGame_Framework.h` is used as the common game framework. Keep this file unchanged, as required by the assignment's Open/Closed Principle constraint.
-
-## Requirements
-- CMake 3.10 or newer
-- A C++17-compatible compiler
-
-## Build
-
-From the project root:
-
+## Build (CMake 3.13+, C++17)
 ```bash
 cmake -S . -B build
-cmake --build build
+cmake --build build --config Release
 ```
+With Visual Studio the programs are in `build/Release/`; with MinGW or Linux, in `build/`.
+- `gametra`: console version
+- `gametra_gui`: Windows GUI (built on Windows only)
 
-Run the executable:
+Keep `dic.txt` in the folder you run from (CMake copies it next to the build).
 
-- Windows: `build\Debug\GAMETRA.exe` or `build\GAMETRA.exe` depending on the generator/configuration.
-- Linux/macOS: `./build/GAMETRA`
+## How to play
+Console: pick a game, then enter names, player types and coordinates (counted from 0).
+GUI: pick a game and player types, press **New Game**, then click cells.
+- Word and Numerical: choose the letter or number in the list, then click a cell.
+- 4x4: click your token, then an adjacent empty cell.
+- Four-in-a-Row: click anywhere in a column.
 
-For a Visual Studio CMake workflow, open the folder containing `CMakeLists.txt` and select the `GAMETRA` startup target.
+## Layout
+- `include/` framework and shared player setup
+- `src/main.cpp` console menu
+- `src/Games/` one folder per game
+- `gui/WinMain.cpp` Windows GUI
 
-## Source layout
-
-```text
-GAMETRA-main/
-├── include/
-│   └── BoardGame_Framework.h
-├── src/
-│   ├── main.cpp
-│   └── Games/
-│       ├── Numerical_tic_tac_toe/
-│       ├── Obstacles_Tic_Tac_Toe/
-│       └── Infinity_Tic_Tac_Toe/
-├── CMakeLists.txt
-└── README.md
-```
-
-## Framework overview
-Each game supplies game-specific board and console UI classes. The shared `bgf::GameEngine<T>` controls the game loop and delegates move handling, win/loss/draw checks, and display operations to the framework abstractions. See `docs/Task1_Framework_Design.md` for the framework and XO extension design overview.
-
-## Important submission note
-This archive is a code snapshot, not the complete assignment submission. Check the assignment checklist separately for the required team games, individual games, report, screenshots, video, and peer review. The implementation and testing of group games and menu integration must remain the team's own work under the assignment's academic-integrity rules.
+## Design
+Each game extends `bgf::Board<T>` for its rules and `bgf::ConsoleUI<T>` for input. `bgf::GameEngine<T>` runs both
+the console loop (`run`) and the GUI (`submit_move`, `step_ai`), so game rules are shared.
