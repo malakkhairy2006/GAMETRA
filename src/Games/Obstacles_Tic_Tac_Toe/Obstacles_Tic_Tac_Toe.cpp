@@ -12,42 +12,88 @@ using namespace std;
 //**************************************
 
 Obstacles_Board::Obstacles_Board()
-    : bgf::Board<char>(SIZE, SIZE, BLANK),
-      rng(random_device{}())
+    : bgf::Board<char>(6, 6, ' ')
 {
 }
 
-// add obstacles on random empty cells
-void Obstacles_Board::add_obstacles(int count)
+// add two random obstacles after each round
+void Obstacles_Board::add_obstacles()
 {
     vector<pair<int, int>> emptyCells;
 
-    for (int row = 0; row < SIZE; row++)
+    // get all empty cells
+    for (int i = 0; i < 6; i++)
     {
-        for (int col = 0; col < SIZE; col++)
+        for (int j = 0; j < 6; j++)
         {
-            if (board[row][col] == BLANK)
-                emptyCells.emplace_back(row, col);
+            if (board[i][j] == ' ')
+                emptyCells.push_back({ i, j });
         }
     }
 
-    shuffle(emptyCells.begin(), emptyCells.end(), rng);
+    // shuffle empty cells
+    random_device rd;
+    mt19937 gen(rd());
+    shuffle(emptyCells.begin(), emptyCells.end(), gen);
 
-    // if there are fewer empty cells than count we just fill what is left
-    int toAdd = min(count, static_cast<int>(emptyCells.size()));
+    // add two obstacles
+    int obstaclesCount = min(2, (int)emptyCells.size());
 
-    for (int i = 0; i < toAdd; i++)
-        board[emptyCells[i].first][emptyCells[i].second] = OBSTACLE;
+    for (int i = 0; i < obstaclesCount; i++)
+    {
+        int x = emptyCells[i].first;
+        int y = emptyCells[i].second;
+
+        board[x][y] = '#';
+    }
 }
 
-// check if there is any empty cell left
-bool Obstacles_Board::has_empty_cell() const
+// check if player has four in a row
+bool Obstacles_Board::has_four(char symbol) const
 {
-    for (int row = 0; row < SIZE; row++)
+    // check rows
+    for (int i = 0; i < 6; i++)
     {
-        for (int col = 0; col < SIZE; col++)
+        for (int j = 0; j <= 2; j++)
         {
-            if (board[row][col] == BLANK)
+            if (board[i][j] == symbol &&
+                board[i][j + 1] == symbol &&
+                board[i][j + 2] == symbol &&
+                board[i][j + 3] == symbol)
+                return true;
+        }
+    }
+
+    // check columns
+    for (int j = 0; j < 6; j++)
+    {
+        for (int i = 0; i <= 2; i++)
+        {
+            if (board[i][j] == symbol &&
+                board[i + 1][j] == symbol &&
+                board[i + 2][j] == symbol &&
+                board[i + 3][j] == symbol)
+                return true;
+        }
+    }
+
+    // check diagonals
+    for (int i = 0; i <= 2; i++)
+    {
+        for (int j = 0; j <= 2; j++)
+        {
+            // diagonal top-left to bottom-right
+            if (board[i][j] == symbol &&
+                board[i + 1][j + 1] == symbol &&
+                board[i + 2][j + 2] == symbol &&
+                board[i + 3][j + 3] == symbol)
+                return true;
+
+            // diagonal top-right to bottom-left
+            if (board[i][j + 3] == symbol &&
+                board[i + 1][j + 2] == symbol &&
+                board[i + 2][j + 1] == symbol &&
+                board[i + 3][j] == symbol)
                 return true;
         }
     }
@@ -55,64 +101,35 @@ bool Obstacles_Board::has_empty_cell() const
     return false;
 }
 
-// check if a symbol has 4 in a row
-bool Obstacles_Board::has_won(char symbol) const
-{
-    // right, down, diagonal down-right, diagonal down-left
-    const int directions[4][2] = { {0, 1}, {1, 0}, {1, 1}, {1, -1} };
-
-    for (int row = 0; row < SIZE; row++)
-    {
-        for (int col = 0; col < SIZE; col++)
-        {
-            for (const auto& dir : directions)
-            {
-                int count = 0;
-
-                // walk 4 cells in this direction
-                while (count < WIN_LENGTH)
-                {
-                    int r = row + dir[0] * count;
-                    int c = col + dir[1] * count;
-
-                    if (!in_bounds(r, c) || board[r][c] != symbol)
-                        break;
-
-                    count++;
-                }
-
-                if (count == WIN_LENGTH)
-                    return true;
-            }
-        }
-    }
-
-    return false;
-}
-
-// update
+// update board
 bool Obstacles_Board::update_board(const bgf::Move<char>& move)
 {
-    int row = move.get_x();
-    int col = move.get_y();
+    int x = move.get_x();
+    int y = move.get_y();
     char symbol = move.get_symbol();
 
-    if (!in_bounds(row, col))
+    // check position
+    if (!in_bounds(x, y))
         return false;
 
-    // blocks both occupied cells and obstacles
-    if (board[row][col] != BLANK)
+    // check if cell is empty
+    if (board[x][y] != ' ')
         return false;
 
+    // check symbol
     if (symbol != 'X' && symbol != 'O')
         return false;
 
-    board[row][col] = symbol;
+    board[x][y] = symbol;
     n_moves++;
+    roundMoves++;
 
-    // after each round (Player 1 then Player 2) add 2 obstacles, unless the game is already won
-    if (n_moves % 2 == 0 && !has_won(symbol))
-        add_obstacles(OBSTACLES_PER_ROUND);
+    // after both players finish their turns
+    if (roundMoves == 2)
+    {
+        add_obstacles();
+        roundMoves = 0;
+    }
 
     return true;
 }
@@ -120,36 +137,44 @@ bool Obstacles_Board::update_board(const bgf::Move<char>& move)
 // check which player won
 bool Obstacles_Board::is_win(const bgf::Player<char>& player) const
 {
-    return has_won(player.get_symbol());
+    return has_four(player.get_symbol());
 }
 
-//check التعادل
+// check التعادل
 bool Obstacles_Board::is_draw(const bgf::Player<char>& player) const
 {
-    return !has_empty_cell() && !is_win(player);
-}
-
-vector<bgf::Move<char>> Obstacles_Board::get_valid_moves(char symbol) const
-{
-    vector<bgf::Move<char>> validMoves;
-
-    for (int row = 0; row < SIZE; row++)
+    // check if there are no empty cells
+    for (int i = 0; i < 6; i++)
     {
-        for (int col = 0; col < SIZE; col++)
+        for (int j = 0; j < 6; j++)
         {
-            if (board[row][col] == BLANK)
-                validMoves.emplace_back(row, col, symbol);
+            if (board[i][j] == ' ')
+                return false;
         }
     }
 
-    return validMoves;
+    return true;
 }
 
-// copy of the board (used by Smart AI)
-unique_ptr<bgf::Board<char>> Obstacles_Board::clone() const
+// get all valid moves
+vector<bgf::Move<char>> Obstacles_Board::get_valid_moves(char symbol) const
 {
-    return make_unique<Obstacles_Board>(*this);
+    vector<bgf::Move<char>> moves;
+
+    for (int i = 0; i < 6; i++)
+    {
+        for (int j = 0; j < 6; j++)
+        {
+            if (board[i][j] == ' ')
+            {
+                moves.push_back(bgf::Move<char>(i, j, symbol));
+            }
+        }
+    }
+
+    return moves;
 }
+
 
 // 2. Obstacles_UI Class
 //***********************************
@@ -159,6 +184,29 @@ Obstacles_UI::Obstacles_UI()
 {
 }
 
+// choose player type without AI
+bgf::PlayerType Obstacles_UI::prompt_player_type_no_ai(const string& label)
+{
+    cout << "Choose " << label << " type:\n"
+        << "1. Human\n"
+        << "2. Random Computer\n> ";
+
+    int choice = 1;
+
+    while (!(cin >> choice) || choice < 1 || choice > 2)
+    {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid choice. Enter 1 or 2: ";
+    }
+
+    if (choice == 2)
+        return bgf::PlayerType::RANDOM;
+
+    return bgf::PlayerType::HUMAN;
+}
+
+// create player
 shared_ptr<bgf::Player<char>> Obstacles_UI::create_player(
     const string& name,
     char symbol,
@@ -166,92 +214,21 @@ shared_ptr<bgf::Player<char>> Obstacles_UI::create_player(
 )
 {
     if (type == bgf::PlayerType::RANDOM)
-    {
         return make_shared<bgf::RandomPlayer<char>>(name, symbol);
-    }
 
-    if (type == bgf::PlayerType::AI)
-    {
-        class ObstaclesAI : public bgf::Player<char>
-        {
-        public:
-            ObstaclesAI(const string& name, char symbol)
-                : bgf::Player<char>(name, symbol, bgf::PlayerType::AI)
-            {
-            }
-
-            optional<bgf::Move<char>> choose_move() override
-            {
-                const bgf::Board<char>* currentBoard = this->get_board_ptr();
-
-                if (!currentBoard)
-                    return nullopt;
-
-                auto moves = currentBoard->get_valid_moves(this->symbol);
-
-                if (moves.empty())
-                    return nullopt;
-
-                char opponentSymbol = (this->symbol == 'X') ? 'O' : 'X';
-                bgf::Player<char> opponent("Opponent", opponentSymbol, bgf::PlayerType::HUMAN);
-
-                // 1. take a winning move if there is one
-                for (const auto& move : moves)
-                {
-                    auto sim = currentBoard->clone();
-                    sim->update_board(move);
-
-                    if (sim->is_win(*this))
-                        return move;
-                }
-
-                // 2. block the opponent if he can win in the next move
-                for (const auto& move : moves)
-                {
-                    auto sim = currentBoard->clone();
-                    sim->update_board(
-                        bgf::Move<char>(move.get_x(), move.get_y(), opponentSymbol)
-                    );
-
-                    if (sim->is_win(opponent))
-                        return move;
-                }
-
-                // 3. otherwise choose randomly
-                static random_device rd;
-                static mt19937 gen(rd());
-
-                uniform_int_distribution<int> dist(
-                    0,
-                    static_cast<int>(moves.size()) - 1
-                );
-
-                return moves[dist(gen)];
-            }
-        };
-
-        return make_shared<ObstaclesAI>(name, symbol);
-    }
-
-    return make_shared<bgf::Player<char>>(
-        name,
-        symbol,
-        bgf::PlayerType::HUMAN
-    );
+    return make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
 }
 
+// setup players
 array<shared_ptr<bgf::Player<char>>, 2> Obstacles_UI::setup_players()
 {
     array<shared_ptr<bgf::Player<char>>, 2> players;
 
-    cout << "\nObstacles Tic-Tac-Toe: make 4 in a row. "
-         << "Every round 2 obstacles (#) appear on the board.\n\n";
+    string name1 = prompt_player_name("Player 1");
+    bgf::PlayerType type1 = prompt_player_type_no_ai("Player 1");
 
-    string name1 = prompt_player_name("Player 1 (X)");
-    bgf::PlayerType type1 = prompt_player_type("Player 1");
-
-    string name2 = prompt_player_name("Player 2 (O)");
-    bgf::PlayerType type2 = prompt_player_type("Player 2");
+    string name2 = prompt_player_name("Player 2");
+    bgf::PlayerType type2 = prompt_player_type_no_ai("Player 2");
 
     players[0] = create_player(name1, 'X', type1);
     players[1] = create_player(name2, 'O', type2);
@@ -259,50 +236,34 @@ array<shared_ptr<bgf::Player<char>>, 2> Obstacles_UI::setup_players()
     return players;
 }
 
+// get human move
 optional<bgf::Move<char>> Obstacles_UI::get_human_move(
     const bgf::Player<char>& player
 )
 {
-    int row, col;
-
-    const bgf::Board<char>* board = player.get_board_ptr();
-
-    if (!board)
-        return nullopt;
+    int x, y;
 
     while (true)
     {
-        cout << "\n" << player.get_name() << "'s turn (" << player.get_symbol() << ").\n";
+        cout << player.get_name() << " (" << player.get_symbol()
+            << "), enter row and column (0-5): ";
 
-        cout << "Enter row and column (0-" << Obstacles_Board::SIZE - 1 << "): ";
+        cin >> x >> y;
 
-        if (!(cin >> row >> col))
+        if (cin.fail())
         {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Invalid input. Please enter two numbers.\n";
+            cout << "Invalid input. Try again.\n";
             continue;
         }
 
-        if (!board->in_bounds(row, col))
+        if (x < 0 || x >= 6 || y < 0 || y >= 6)
         {
-            cout << "Invalid position. Choose a row and column from 0 to "
-                 << Obstacles_Board::SIZE - 1 << ".\n";
+            cout << "Invalid position. Enter values from 0 to 5.\n";
             continue;
         }
 
-        if (board->get_cell(row, col) == Obstacles_Board::OBSTACLE)
-        {
-            cout << "This cell is an obstacle. Choose another cell.\n";
-            continue;
-        }
-
-        if (board->get_cell(row, col) != Obstacles_Board::BLANK)
-        {
-            cout << "This cell is already occupied. Choose another cell.\n";
-            continue;
-        }
-
-        return bgf::Move<char>(row, col, player.get_symbol());
+        return bgf::Move<char>(x, y, player.get_symbol());
     }
 }
