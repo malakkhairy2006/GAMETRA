@@ -1,4 +1,3 @@
-
 /**
  * @file Numerical_Tic_Tac_Toe.h
  * @brief Defines the Numerical Tic-Tac-Toe specific classes.
@@ -52,6 +51,8 @@ private:
     //0 is blank not even or odd
     vector<int> odd_nums;  // (1, 3, 5, 7, 9)
     vector<int> even_nums; // (2, 4, 6, 8)
+
+    bgf::PlayerType prompt_player_type_no_ai(const string& label);
 
     void display_available_nums(const bgf::Player<int>& player) const; // available options
     int get_valid_num(const bgf::Player<int>& player); // make user choose then check if correct
