@@ -1,3 +1,4 @@
+
 /**
  * @file Infinity_Tic_Tac_Toe.h
  * @brief Defines the Infinity Tic-Tac-Toe specific classes.
@@ -16,6 +17,7 @@
 #include <array>
 #include <optional>
 #include <deque>
+#include <utility>
 
 using namespace std;
 
@@ -25,7 +27,7 @@ using namespace std;
 class Infinity_Board : public bgf::Board<char>
 {
 private:
-    // store positions
+    // store positions in order
     deque<pair<int, int>> movesOrder;
 
 public:
