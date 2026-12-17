@@ -1,10 +1,8 @@
-
-#include "Numerical_tic_tac_toe.h"
+#include "Numerical_Tic_Tac_Toe.h"
 
 #include <algorithm>
 #include <iostream>
 #include <limits>
-#include <random>
 
 using namespace std;
 
@@ -187,6 +185,14 @@ int Numerical_UI::get_valid_num(const bgf::Player<int>& player)
 {
     int num;
 
+    auto board = dynamic_cast<const Numerical_Board*>(player.get_board_ptr());
+
+    if (!board)
+        return -1;
+
+    if (board->get_valid_moves(player.get_symbol()).empty())
+        return -1;
+
     while (true)
     {
         display_available_nums(player);
@@ -219,11 +225,6 @@ int Numerical_UI::get_valid_num(const bgf::Player<int>& player)
             continue;
         }
 
-        auto board = dynamic_cast<const Numerical_Board*>(player.get_board_ptr());
-
-        if (!board)
-            return -1;
-
         bool available = false;
 
         for (const auto& move : board->get_valid_moves(player.get_symbol()))
@@ -245,6 +246,32 @@ int Numerical_UI::get_valid_num(const bgf::Player<int>& player)
     }
 }
 
+bgf::PlayerType Numerical_UI::prompt_player_type_no_ai(const string& label)
+{
+    int choice;
+
+    while (true)
+    {
+        cout << "\nChoose player type for " << label << ":\n";
+        cout << "1. Human\n";
+        cout << "2. Random Computer\n";
+        cout << "Enter your choice: ";
+
+        if (cin >> choice && (choice == 1 || choice == 2))
+            break;
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        cout << "Invalid choice. Please choose 1 or 2.\n";
+    }
+
+    if (choice == 1)
+        return bgf::PlayerType::HUMAN;
+
+    return bgf::PlayerType::RANDOM;
+}
+
 shared_ptr<bgf::Player<int>> Numerical_UI::create_player(
     const string& name,
     int symbol,
@@ -254,81 +281,6 @@ shared_ptr<bgf::Player<int>> Numerical_UI::create_player(
     if (type == bgf::PlayerType::RANDOM)
     {
         return make_shared<bgf::RandomPlayer<int>>(name, symbol);
-    }
-
-    if (type == bgf::PlayerType::AI)
-    {
-        class NumericalAI : public bgf::Player<int>
-        {
-        public:
-            NumericalAI(const string& name, int symbol)
-                : bgf::Player<int>(name, symbol, bgf::PlayerType::AI)
-            {
-            }
-
-            optional<bgf::Move<int>> choose_move() override
-            {
-                auto currentBoard = dynamic_cast<const Numerical_Board*>(
-                    this->get_board_ptr()
-                );
-
-                if (!currentBoard)
-                    return nullopt;
-
-                auto moves = currentBoard->get_valid_moves(this->symbol);
-
-                if (moves.empty())
-                    return nullopt;
-
-                int opponentSymbol = (this->symbol == 1) ? 2 : 1;
-                bgf::Player<int> opponent("Opponent", opponentSymbol, bgf::PlayerType::HUMAN);
-
-                // 1. take a winning move if there is one
-                // 2. otherwise avoid moves that let the opponent win next turn
-                vector<bgf::Move<int>> safeMoves;
-
-                for (const auto& move : moves)
-                {
-                    auto sim = currentBoard->clone();
-                    sim->update_board(move);
-
-                    if (sim->is_win(*this))
-                        return move;
-
-                    bool opponentCanWin = false;
-
-                    for (const auto& reply : sim->get_valid_moves(opponentSymbol))
-                    {
-                        auto sim2 = sim->clone();
-                        sim2->update_board(reply);
-
-                        if (sim2->is_win(opponent))
-                        {
-                            opponentCanWin = true;
-                            break;
-                        }
-                    }
-
-                    if (!opponentCanWin)
-                        safeMoves.push_back(move);
-                }
-
-                // 3. pick randomly from the safe moves (or from all moves if none is safe)
-                const auto& pool = safeMoves.empty() ? moves : safeMoves;
-
-                static random_device rd;
-                static mt19937 gen(rd());
-
-                uniform_int_distribution<int> dist(
-                    0,
-                    static_cast<int>(pool.size()) - 1
-                );
-
-                return pool[dist(gen)];
-            }
-        };
-
-        return make_shared<NumericalAI>(name, symbol);
     }
 
     return make_shared<bgf::Player<int>>(
@@ -343,10 +295,10 @@ array<shared_ptr<bgf::Player<int>>, 2> Numerical_UI::setup_players()
     array<shared_ptr<bgf::Player<int>>, 2> players;
 
     string name1 = prompt_player_name("Player 1");
-    bgf::PlayerType type1 = prompt_player_type("Player 1");
+    bgf::PlayerType type1 = prompt_player_type_no_ai("Player 1");
 
     string name2 = prompt_player_name("Player 2");
-    bgf::PlayerType type2 = prompt_player_type("Player 2");
+    bgf::PlayerType type2 = prompt_player_type_no_ai("Player 2");
 
     players[0] = create_player(name1, 1, type1);
     players[1] = create_player(name2, 2, type2);
