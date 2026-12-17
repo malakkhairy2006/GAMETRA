@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 file(GLOB GAME_SOURCES CONFIGURE_DEPENDS src/Games/*/*.cpp)
 add_library(games STATIC ${GAME_SOURCES})
-
+target_include_directories(games PUBLIC src include)
 add_executable(gametra src/Games/main.cpp)
 target_link_libraries(gametra PRIVATE games)
 set(APPS gametra)
