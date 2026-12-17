@@ -1,52 +1,67 @@
 
-#pragma once
+/**
+ * @file SUS.h
+ * @brief Defines the SUS game specific classes.
+ *
+ * This file provides:
+ * - `SUS_Board`: A specialized board class for the SUS game.
+ * - `SUS_UI`: A user interface class tailored to this game's setup and player interaction.
+ */
+#ifndef SUS_H
+#define SUS_H
 
-#include "BoardGame_Framework.h"
-
-#include <array>
-#include <memory>
-#include <string>
+#include "../../../include/BoardGame_Framework.h"
 #include <vector>
+#include <string>
+#include <memory>
+#include <array>
+#include <optional>
 
-class SUSBoard : public bgf::Board<char> {
+using namespace std;
+
+// 1. SUS_Board Class
+//**************************************
+
+class SUS_Board : public bgf::Board<char>
+{
 private:
-    static constexpr char BLANK = ' ';
-
-    // Stores which player placed each letter.
-    std::vector<std::vector<char>> owners;
-
-    // Stores the move number of each cell.
-    std::vector<std::vector<int>> move_order;
-
-    std::array<int, 2> calculate_scores() const;
+    // store scores for each player
+    int scoreS = 0;
+    int scoreU = 0;
 
 public:
-    SUSBoard();
+    SUS_Board();
 
-    bool update_board(const bgf::Move<char>& move) override;
+    bool update_board(const bgf::Move<char>& move) override; // update board and count SUS sequences
+    bool is_win(const bgf::Player<char>& player) const override; // check which player won
+    bool is_draw(const bgf::Player<char>& player) const override; // check التعادل
 
-    bool undo_move(const bgf::Move<char>& move) override;
-
-    bool is_win(const bgf::Player<char>& player) const override;
-
-    bool is_draw(const bgf::Player<char>& player) const override;
-
-    std::unique_ptr<bgf::Board<char>> clone() const override;
-
-    std::vector<bgf::Move<char>>
-    get_valid_moves(char symbol) const override;
-
-    int get_score(char player_symbol) const;
+    vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
+// 2. SUS_UI Class
+//***********************************
 
-class SUSConsoleUI : public bgf::ConsoleUI<char> {
+class SUS_UI : public bgf::ConsoleUI<char>
+{
+private:
+    bgf::PlayerType prompt_player_type_no_ai(const string& label);
+
 public:
-    SUSConsoleUI();
+    SUS_UI();
+    ~SUS_UI() = default;
 
-    std::array<std::shared_ptr<bgf::Player<char>>, 2>
-    setup_players() override;
+    shared_ptr<bgf::Player<char>> create_player(
+        const string& name,
+        char symbol,
+        bgf::PlayerType type
+    );
 
-    std::optional<bgf::Move<char>>
-    get_human_move(const bgf::Player<char>& player) override;
+    array<shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+
+    optional<bgf::Move<char>> get_human_move(
+        const bgf::Player<char>& player
+    ) override;
 };
+
+#endif // SUS_H
