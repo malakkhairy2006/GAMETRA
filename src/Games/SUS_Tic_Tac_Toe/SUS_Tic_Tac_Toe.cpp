@@ -1,5 +1,5 @@
 
-#include "SUS.h"
+#include "SUS_Tic_Tac_Toe.h"
 
 #include <iostream>
 #include <limits>
