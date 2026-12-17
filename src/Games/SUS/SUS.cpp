@@ -1,274 +1,241 @@
 
 #include "SUS.h"
 
-#include <cctype>
 #include <iostream>
 #include <limits>
-#include <stdexcept>
 
-// ==================== SUSBoard ====================
+using namespace std;
 
-SUSBoard::SUSBoard()
-    : bgf::Board<char>(3, 3, BLANK),
-      owners(3, std::vector<char>(3, BLANK)),
-      move_order(3, std::vector<int>(3, -1)) {
+// 1. SUS_Board Class
+//**************************************
+
+SUS_Board::SUS_Board()
+    : bgf::Board<char>(3, 3, ' ')
+{
 }
 
-
-// Place S or U on an empty cell.
-bool SUSBoard::update_board(const bgf::Move<char>& move) {
+// update
+bool SUS_Board::update_board(const bgf::Move<char>& move)
+{
     int row = move.get_x();
     int col = move.get_y();
-
-    char letter = static_cast<char>(
-        std::toupper(static_cast<unsigned char>(move.get_symbol()))
-    );
+    char symbol = move.get_symbol();
 
     if (!in_bounds(row, col))
         return false;
 
-    if (board[row][col] != BLANK)
+    if (board[row][col] != ' ')
         return false;
 
-    if (letter != 'S' && letter != 'U')
+    if (symbol != 'S' && symbol != 'U')
         return false;
 
-    if (n_moves >= 9)
-        return false;
-
-    board[row][col] = letter;
-
-    // The letter also identifies the player:
-    // Player 1 uses S, Player 2 uses U.
-    owners[row][col] = letter;
-
-    move_order[row][col] = n_moves;
-
+    board[row][col] = symbol;
     n_moves++;
 
-    return true;
-}
-
-
-// Undo the most recent move.
-bool SUSBoard::undo_move(const bgf::Move<char>& move) {
-    int row = move.get_x();
-    int col = move.get_y();
-
-    if (!in_bounds(row, col))
-        return false;
-
-    if (board[row][col] != move.get_symbol())
-        return false;
-
-    if (move_order[row][col] != n_moves - 1)
-        return false;
-
-    board[row][col] = BLANK;
-    owners[row][col] = BLANK;
-    move_order[row][col] = -1;
-
-    n_moves--;
-
-    return true;
-}
-
-
-// Count SUS sequences and award each sequence
-// to the player who placed its final letter.
-std::array<int, 2> SUSBoard::calculate_scores() const {
-    std::array<int, 2> scores = {0, 0};
-
-    const int lines[8][3][2] = {
-        // Rows
-        {{0,0}, {0,1}, {0,2}},
-        {{1,0}, {1,1}, {1,2}},
-        {{2,0}, {2,1}, {2,2}},
-
-        // Columns
-        {{0,0}, {1,0}, {2,0}},
-        {{0,1}, {1,1}, {2,1}},
-        {{0,2}, {1,2}, {2,2}},
-
-        // Diagonals
-        {{0,0}, {1,1}, {2,2}},
-        {{0,2}, {1,1}, {2,0}}
+    // check all possible SUS sequences created by this move
+    int directions[4][2] =
+    {
+        {0, 1},   // horizontal
+        {1, 0},   // vertical
+        {1, 1},   // main diagonal
+        {1, -1}   // secondary diagonal
     };
 
-    for (const auto& line : lines) {
-        int r1 = line[0][0];
-        int c1 = line[0][1];
+    int points = 0;
 
-        int r2 = line[1][0];
-        int c2 = line[1][1];
+    for (int i = 0; i < 4; i++)
+    {
+        int rowDirection = directions[i][0];
+        int colDirection = directions[i][1];
 
-        int r3 = line[2][0];
-        int c3 = line[2][1];
+        // check if the new mark is at the first, second or third position
+        for (int j = -2; j <= 0; j++)
+        {
+            int startRow = row + j * rowDirection;
+            int startCol = col + j * colDirection;
 
-        if (board[r1][c1] == 'S' &&
-            board[r2][c2] == 'U' &&
-            board[r3][c3] == 'S') {
+            int endRow = startRow + 2 * rowDirection;
+            int endCol = startCol + 2 * colDirection;
 
-            // Find the last move in this sequence.
-            int latest_row = r1;
-            int latest_col = c1;
-
-            if (move_order[r2][c2] >
-                move_order[latest_row][latest_col]) {
-                latest_row = r2;
-                latest_col = c2;
+            if (!in_bounds(startRow, startCol) ||
+                !in_bounds(endRow, endCol))
+            {
+                continue;
             }
 
-            if (move_order[r3][c3] >
-                move_order[latest_row][latest_col]) {
-                latest_row = r3;
-                latest_col = c3;
+            if (board[startRow][startCol] == 'S' &&
+                board[startRow + rowDirection][startCol + colDirection] == 'U' &&
+                board[endRow][endCol] == 'S')
+            {
+                points++;
             }
-
-            char scorer = owners[latest_row][latest_col];
-
-            if (scorer == 'S')
-                scores[0]++;
-            else if (scorer == 'U')
-                scores[1]++;
         }
     }
 
-    return scores;
+    // give points to the player who created the sequence
+    if (symbol == 'S')
+        scoreS += points;
+    else
+        scoreU += points;
+
+    return true;
 }
 
-
-// Get the score of a player.
-int SUSBoard::get_score(char player_symbol) const {
-    auto scores = calculate_scores();
-
-    if (player_symbol == 'S')
-        return scores[0];
-
-    if (player_symbol == 'U')
-        return scores[1];
-
-    return 0;
-}
-
-
-// Check if the board is full and the player has the higher score.
-bool SUSBoard::is_win(
-    const bgf::Player<char>& player) const {
-
+// check which player won
+bool SUS_Board::is_win(const bgf::Player<char>& player) const
+{
+    // the game ends only when the board is full
     if (n_moves != 9)
         return false;
-
-    auto scores = calculate_scores();
 
     char symbol = player.get_symbol();
 
     if (symbol == 'S')
-        return scores[0] > scores[1];
+        return scoreS > scoreU;
 
     if (symbol == 'U')
-        return scores[1] > scores[0];
+        return scoreU > scoreS;
 
     return false;
 }
 
-
-// Draw if the board is full and scores are equal.
-bool SUSBoard::is_draw(
-    const bgf::Player<char>& /*player*/) const {
-
-    if (n_moves != 9)
-        return false;
-
-    auto scores = calculate_scores();
-
-    return scores[0] == scores[1];
+//check التعادل
+bool SUS_Board::is_draw(const bgf::Player<char>& player) const
+{
+    // the game is a draw when the board is full and both players have the same score
+    return n_moves == 9 && scoreS == scoreU;
 }
 
+vector<bgf::Move<char>> SUS_Board::get_valid_moves(char symbol) const
+{
+    vector<bgf::Move<char>> validMoves;
 
-// Create a copy of the board.
-std::unique_ptr<bgf::Board<char>> SUSBoard::clone() const {
-    return std::make_unique<SUSBoard>(*this);
-}
-
-
-// Return all empty cells.
-std::vector<bgf::Move<char>>
-SUSBoard::get_valid_moves(char symbol) const {
-
-    std::vector<bgf::Move<char>> moves;
-
-    if (symbol != 'S' && symbol != 'U')
-        return moves;
-
-    for (int row = 0; row < 3; row++) {
-        for (int col = 0; col < 3; col++) {
-
-            if (board[row][col] == BLANK) {
-                moves.emplace_back(row, col, symbol);
-            }
+    for (int row = 0; row < 3; row++)
+    {
+        for (int col = 0; col < 3; col++)
+        {
+            if (board[row][col] == ' ')
+                validMoves.emplace_back(row, col, symbol);
         }
     }
 
-    return moves;
+    return validMoves;
 }
 
+// 2. SUS_UI Class
+//***********************************
 
-// ==================== SUSConsoleUI ====================
-
-SUSConsoleUI::SUSConsoleUI()
-    : bgf::ConsoleUI<char>(3) {
+SUS_UI::SUS_UI()
+    : bgf::ConsoleUI<char>(3)
+{
 }
 
+// make user choose player type
+bgf::PlayerType SUS_UI::prompt_player_type_no_ai(const string& label)
+{
+    int choice;
 
-// Create two human players.
-std::array<std::shared_ptr<bgf::Player<char>>, 2>
-SUSConsoleUI::setup_players() {
+    while (true)
+    {
+        cout << "\nChoose player type for " << label << ":\n";
+        cout << "1. Human\n";
+        cout << "2. Random Computer\n";
+        cout << "Enter your choice: ";
 
-    std::string name1 = prompt_player_name("Player 1");
-    std::string name2 = prompt_player_name("Player 2");
+        if (cin >> choice && (choice == 1 || choice == 2))
+            break;
 
-    return {
-        std::make_shared<bgf::Player<char>>(
-            name1, 'S', bgf::PlayerType::HUMAN
-        ),
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-        std::make_shared<bgf::Player<char>>(
-            name2, 'U', bgf::PlayerType::HUMAN
-        )
-    };
-}
-
-
-// Ask the active player for a cell.
-std::optional<bgf::Move<char>>
-SUSConsoleUI::get_human_move(
-    const bgf::Player<char>& player) {
-
-    int row, col;
-
-    std::cout << "\n" << player.get_name()
-              << " (" << player.get_symbol() << ")";
-
-    std::cout << "\nEnter row and column (0-2): ";
-
-    while (!(std::cin >> row >> col) ||
-           row < 0 || row > 2 ||
-           col < 0 || col > 2) {
-
-        std::cin.clear();
-
-        std::cin.ignore(
-            std::numeric_limits<std::streamsize>::max(),
-            '\n'
-        );
-
-        std::cout << "Invalid position. Enter row and column (0-2): ";
+        cout << "Invalid choice. Please choose 1 or 2.\n";
     }
 
-    return bgf::Move<char>(
-        row,
-        col,
-        player.get_symbol()
+    if (choice == 1)
+        return bgf::PlayerType::HUMAN;
+
+    return bgf::PlayerType::RANDOM;
+}
+
+shared_ptr<bgf::Player<char>> SUS_UI::create_player(
+    const string& name,
+    char symbol,
+    bgf::PlayerType type
+)
+{
+    if (type == bgf::PlayerType::RANDOM)
+    {
+        return make_shared<bgf::RandomPlayer<char>>(name, symbol);
+    }
+
+    return make_shared<bgf::Player<char>>(
+        name,
+        symbol,
+        bgf::PlayerType::HUMAN
     );
+}
+
+array<shared_ptr<bgf::Player<char>>, 2> SUS_UI::setup_players()
+{
+    array<shared_ptr<bgf::Player<char>>, 2> players;
+
+    cout << "\nSUS: Make as many S-U-S sequences as possible.\n";
+    cout << "Player 1 uses S and Player 2 uses U.\n";
+    cout << "The player with the most SUS sequences wins.\n";
+
+    string name1 = prompt_player_name("Player 1 (S)");
+    bgf::PlayerType type1 = prompt_player_type_no_ai("Player 1");
+
+    string name2 = prompt_player_name("Player 2 (U)");
+    bgf::PlayerType type2 = prompt_player_type_no_ai("Player 2");
+
+    players[0] = create_player(name1, 'S', type1);
+    players[1] = create_player(name2, 'U', type2);
+
+    return players;
+}
+
+optional<bgf::Move<char>> SUS_UI::get_human_move(
+    const bgf::Player<char>& player
+)
+{
+    int row, col;
+
+    auto board = dynamic_cast<const SUS_Board*>(
+        player.get_board_ptr()
+    );
+
+    if (!board)
+        return nullopt;
+
+    while (true)
+    {
+        cout << "\n" << player.get_name() << "'s turn ("
+             << player.get_symbol() << ").\n";
+
+        cout << "Enter row and column (0-2): ";
+
+        if (!(cin >> row >> col))
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Please enter two numbers.\n";
+            continue;
+        }
+
+        if (!board->in_bounds(row, col))
+        {
+            cout << "Invalid position. Choose a row and column from 0 to 2.\n";
+            continue;
+        }
+
+        if (board->get_cell(row, col) != ' ')
+        {
+            cout << "This cell is already occupied. Choose another cell.\n";
+            continue;
+        }
+
+        return bgf::Move<char>(row, col, player.get_symbol());
+    }
 }
