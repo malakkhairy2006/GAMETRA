@@ -7,8 +7,8 @@
  * - `SUS_Board`: A specialized board class for the SUS game.
  * - `SUS_UI`: A user interface class tailored to this game's setup and player interaction.
  */
-#ifndef SUS_H
-#define SUS_H
+#ifndef SUS_TIC_TAC_TOE_H
+#define SUS_TIC_TAC_TOE_H
 
 #include "../../../include/BoardGame_Framework.h"
 #include <vector>
