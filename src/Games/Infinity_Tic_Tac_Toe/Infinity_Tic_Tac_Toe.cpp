@@ -1,10 +1,8 @@
 
 #include "Infinity_Tic_Tac_Toe.h"
 
-#include <algorithm>
 #include <iostream>
 #include <limits>
-#include <random>
 
 using namespace std;
 
@@ -12,32 +10,8 @@ using namespace std;
 //**************************************
 
 Infinity_Board::Infinity_Board()
-    : bgf::Board<char>(SIZE, SIZE, BLANK)
+    : bgf::Board<char>(3, 3, ' ')
 {
-}
-
-// check if a symbol has 3 in a row
-bool Infinity_Board::has_won(char symbol) const
-{
-    // Check rows and columns
-    for (int i = 0; i < SIZE; i++)
-    {
-        if (board[i][0] == symbol && board[i][1] == symbol && board[i][2] == symbol)
-            return true;
-
-        if (board[0][i] == symbol && board[1][i] == symbol && board[2][i] == symbol)
-            return true;
-    }
-
-    // Check main diagonal
-    if (board[0][0] == symbol && board[1][1] == symbol && board[2][2] == symbol)
-        return true;
-
-    // Check secondary diagonal
-    if (board[0][2] == symbol && board[1][1] == symbol && board[2][0] == symbol)
-        return true;
-
-    return false;
 }
 
 // update
@@ -50,27 +24,23 @@ bool Infinity_Board::update_board(const bgf::Move<char>& move)
     if (!in_bounds(row, col))
         return false;
 
-    if (board[row][col] != BLANK)
+    if (board[row][col] != ' ')
         return false;
 
     if (symbol != 'X' && symbol != 'O')
         return false;
 
     board[row][col] = symbol;
-    history.emplace_back(row, col);
+    movesOrder.push_back({ row, col });
     n_moves++;
 
-    // the win is checked before any mark vanishes, so a winning move ends the game directly
-    if (has_won(symbol))
-        return true;
-
-    // after 6 total moves the oldest mark on the board disappears after each turn
-    if (static_cast<int>(history.size()) > MAX_MARKS)
+    // after 6 marks, remove the oldest mark
+    if (movesOrder.size() > 6)
     {
-        pair<int, int> oldest = history.front();
-        history.pop_front();
+        pair<int, int> oldest = movesOrder.front();
 
-        board[oldest.first][oldest.second] = BLANK;
+        board[oldest.first][oldest.second] = ' ';
+        movesOrder.pop_front();
     }
 
     return true;
@@ -79,13 +49,53 @@ bool Infinity_Board::update_board(const bgf::Move<char>& move)
 // check which player won
 bool Infinity_Board::is_win(const bgf::Player<char>& player) const
 {
-    return has_won(player.get_symbol());
+    char symbol = player.get_symbol();
+
+    // Check rows
+    for (int i = 0; i < 3; i++)
+    {
+        if (board[i][0] == symbol &&
+            board[i][1] == symbol &&
+            board[i][2] == symbol)
+        {
+            return true;
+        }
+    }
+
+    // Check columns
+    for (int j = 0; j < 3; j++)
+    {
+        if (board[0][j] == symbol &&
+            board[1][j] == symbol &&
+            board[2][j] == symbol)
+        {
+            return true;
+        }
+    }
+
+    // Check main diagonal
+    if (board[0][0] == symbol &&
+        board[1][1] == symbol &&
+        board[2][2] == symbol)
+    {
+        return true;
+    }
+
+    // Check secondary diagonal
+    if (board[0][2] == symbol &&
+        board[1][1] == symbol &&
+        board[2][0] == symbol)
+    {
+        return true;
+    }
+
+    return false;
 }
 
 //check التعادل
 bool Infinity_Board::is_draw(const bgf::Player<char>& player) const
 {
-    // each player keeps at most 3 marks (6 of 9 cells) so the game never ends in a draw
+    // there is no draw in Infinity Tic-Tac-Toe
     return false;
 }
 
@@ -93,31 +103,16 @@ vector<bgf::Move<char>> Infinity_Board::get_valid_moves(char symbol) const
 {
     vector<bgf::Move<char>> validMoves;
 
-    for (int row = 0; row < SIZE; row++)
+    for (int row = 0; row < 3; row++)
     {
-        for (int col = 0; col < SIZE; col++)
+        for (int col = 0; col < 3; col++)
         {
-            if (board[row][col] == BLANK)
+            if (board[row][col] == ' ')
                 validMoves.emplace_back(row, col, symbol);
         }
     }
 
     return validMoves;
-}
-
-// copy of the board (used by Smart AI)
-unique_ptr<bgf::Board<char>> Infinity_Board::clone() const
-{
-    return make_unique<Infinity_Board>(*this);
-}
-
-// the mark that will disappear after the next move (if the board already has 6 marks)
-optional<pair<int, int>> Infinity_Board::get_next_to_disappear() const
-{
-    if (static_cast<int>(history.size()) < MAX_MARKS)
-        return nullopt;
-
-    return history.front();
 }
 
 // 2. Infinity_UI Class
@@ -126,6 +121,33 @@ optional<pair<int, int>> Infinity_Board::get_next_to_disappear() const
 Infinity_UI::Infinity_UI()
     : bgf::ConsoleUI<char>(3)
 {
+}
+
+// make user choose player type
+bgf::PlayerType Infinity_UI::prompt_player_type_no_ai(const string& label)
+{
+    int choice;
+
+    while (true)
+    {
+        cout << "\nChoose player type for " << label << ":\n";
+        cout << "1. Human\n";
+        cout << "2. Random Computer\n";
+        cout << "Enter your choice: ";
+
+        if (cin >> choice && (choice == 1 || choice == 2))
+            break;
+
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        cout << "Invalid choice. Please choose 1 or 2.\n";
+    }
+
+    if (choice == 1)
+        return bgf::PlayerType::HUMAN;
+
+    return bgf::PlayerType::RANDOM;
 }
 
 shared_ptr<bgf::Player<char>> Infinity_UI::create_player(
@@ -139,69 +161,6 @@ shared_ptr<bgf::Player<char>> Infinity_UI::create_player(
         return make_shared<bgf::RandomPlayer<char>>(name, symbol);
     }
 
-    if (type == bgf::PlayerType::AI)
-    {
-        class InfinityAI : public bgf::Player<char>
-        {
-        public:
-            InfinityAI(const string& name, char symbol)
-                : bgf::Player<char>(name, symbol, bgf::PlayerType::AI)
-            {
-            }
-
-            optional<bgf::Move<char>> choose_move() override
-            {
-                const bgf::Board<char>* currentBoard = this->get_board_ptr();
-
-                if (!currentBoard)
-                    return nullopt;
-
-                auto moves = currentBoard->get_valid_moves(this->symbol);
-
-                if (moves.empty())
-                    return nullopt;
-
-                char opponentSymbol = (this->symbol == 'X') ? 'O' : 'X';
-                bgf::Player<char> opponent("Opponent", opponentSymbol, bgf::PlayerType::HUMAN);
-
-                // 1. take a winning move if there is one
-                for (const auto& move : moves)
-                {
-                    auto sim = currentBoard->clone();
-                    sim->update_board(move);
-
-                    if (sim->is_win(*this))
-                        return move;
-                }
-
-                // 2. block the opponent if he can win in the next move
-                for (const auto& move : moves)
-                {
-                    auto sim = currentBoard->clone();
-                    sim->update_board(
-                        bgf::Move<char>(move.get_x(), move.get_y(), opponentSymbol)
-                    );
-
-                    if (sim->is_win(opponent))
-                        return move;
-                }
-
-                // 3. otherwise choose randomly
-                static random_device rd;
-                static mt19937 gen(rd());
-
-                uniform_int_distribution<int> dist(
-                    0,
-                    static_cast<int>(moves.size()) - 1
-                );
-
-                return moves[dist(gen)];
-            }
-        };
-
-        return make_shared<InfinityAI>(name, symbol);
-    }
-
     return make_shared<bgf::Player<char>>(
         name,
         symbol,
@@ -213,14 +172,14 @@ array<shared_ptr<bgf::Player<char>>, 2> Infinity_UI::setup_players()
 {
     array<shared_ptr<bgf::Player<char>>, 2> players;
 
-    cout << "\nInfinity Tic-Tac-Toe: make 3 in a row. "
-         << "Only the last 6 marks stay on the board (3 for each player).\n\n";
+    cout << "\nInfinity Tic-Tac-Toe: make 3 in a row.\n";
+    cout << "Only the last 6 marks stay on the board.\n";
 
-    string name1 = prompt_player_name("Player 1 (X)");
-    bgf::PlayerType type1 = prompt_player_type("Player 1");
+    string name1 = prompt_player_name("Player 1");
+    bgf::PlayerType type1 = prompt_player_type_no_ai("Player 1");
 
-    string name2 = prompt_player_name("Player 2 (O)");
-    bgf::PlayerType type2 = prompt_player_type("Player 2");
+    string name2 = prompt_player_name("Player 2");
+    bgf::PlayerType type2 = prompt_player_type_no_ai("Player 2");
 
     players[0] = create_player(name1, 'X', type1);
     players[1] = create_player(name2, 'O', type2);
@@ -243,16 +202,8 @@ optional<bgf::Move<char>> Infinity_UI::get_human_move(
 
     while (true)
     {
-        cout << "\n" << player.get_name() << "'s turn (" << player.get_symbol() << ").\n";
-
-        // warn the player about the mark that will disappear
-        auto oldest = board->get_next_to_disappear();
-
-        if (oldest)
-        {
-            cout << "The oldest mark at (" << oldest->first << ", "
-                 << oldest->second << ") will disappear after this move.\n";
-        }
+        cout << "\n" << player.get_name() << "'s turn ("
+             << player.get_symbol() << ").\n";
 
         cout << "Enter row and column (0-2): ";
 
@@ -270,7 +221,7 @@ optional<bgf::Move<char>> Infinity_UI::get_human_move(
             continue;
         }
 
-        if (board->get_cell(row, col) != Infinity_Board::BLANK)
+        if (board->get_cell(row, col) != ' ')
         {
             cout << "This cell is already occupied. Choose another cell.\n";
             continue;
