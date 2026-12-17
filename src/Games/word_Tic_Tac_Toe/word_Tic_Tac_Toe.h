@@ -1,44 +1,87 @@
-#pragma once
 
-#include "BoardGame_Framework.h"
+/**
+ * @file Word_Tic_Tac_Toe.h
+ * @brief Defines the Word Tic-Tac-Toe specific classes.
+ *
+ * This file provides:
+ * - `Word_Board`: A specialized board class for Word Tic-Tac-Toe.
+ * - `Word_AI_Player`: A smart computer player for this game.
+ * - `Word_UI`: A user interface class tailored to this game's setup and player interaction.
+ */
+#ifndef WORD_TIC_TAC_TOE_H
+#define WORD_TIC_TAC_TOE_H
 
-#include <array>
-#include <memory>
-#include <optional>
-#include <string>
-#include <unordered_set>
+#include "../../../include/BoardGame_Framework.h"
 #include <vector>
+#include <string>
+#include <memory>
+#include <array>
+#include <optional>
+#include <set>
 
-class WordBoard : public bgf::Board<char> {
+using namespace std;
+
+// 1. Word_Board Class
+//**************************************
+
+class Word_Board : public bgf::Board<char>
+{
 private:
-    static constexpr char BLANK = ' ';
-    std::unordered_set<std::string> dictionary;
+    // store all valid words
+    set<string> dictionary;
 
-    void load_dictionary(const std::string& dictionary_path);
-    bool contains_valid_word() const;
-    std::string get_line_word(int row, int col, int dr, int dc) const;
+    // check if the word is valid
+    bool is_valid_word(const string& word) const;
+
+    // check possible words for the smart AI
+    int count_possible_words(const vector<vector<char>>& currentBoard) const;
 
 public:
-    explicit WordBoard(const std::string& dictionary_path = "dic.txt");
+    Word_Board();
 
-    bool update_board(const bgf::Move<char>& move) override;
-    bool undo_move(const bgf::Move<char>& move) override;
+    bool update_board(const bgf::Move<char>& move) override; // update board
+    bool is_win(const bgf::Player<char>& player) const override; // check which player won
+    bool is_draw(const bgf::Player<char>& player) const override; // check التعادل
 
-    bool is_win(const bgf::Player<char>& player) const override;
-    bool is_draw(const bgf::Player<char>& player) const override;
+    vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 
-    std::unique_ptr<bgf::Board<char>> clone() const override;
-    std::vector<bgf::Move<char>> get_valid_moves(char letter) const override;
-
-    bool is_dictionary_loaded() const;
-    std::size_t dictionary_size() const;
+    optional<bgf::Move<char>> get_smart_move() const;
 };
 
-class WordConsoleUI : public bgf::ConsoleUI<char> {
+// 2. Word_AI_Player Class
+//**************************************
+
+class Word_AI_Player : public bgf::Player<char>
+{
 public:
-    WordConsoleUI();
+    Word_AI_Player(const string& name, char symbol);
 
-    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
-    std::optional<bgf::Move<char>>
-        get_human_move(const bgf::Player<char>& player) override;
+    optional<bgf::Move<char>> choose_move() override;
 };
+
+// 3. Word_UI Class
+//***********************************
+
+class Word_UI : public bgf::ConsoleUI<char>
+{
+private:
+    bgf::PlayerType prompt_player_type_with_ai(const string& label);
+
+public:
+    Word_UI();
+    ~Word_UI() = default;
+
+    shared_ptr<bgf::Player<char>> create_player(
+        const string& name,
+        char symbol,
+        bgf::PlayerType type
+    );
+
+    array<shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+
+    optional<bgf::Move<char>> get_human_move(
+        const bgf::Player<char>& player
+    ) override;
+};
+
+#endif // WORD_TIC_TAC_TOE_H
