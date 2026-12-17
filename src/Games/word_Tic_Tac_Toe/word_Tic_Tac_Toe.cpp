@@ -369,7 +369,7 @@ optional<bgf::Move<char>> Word_AI_Player::choose_move()
 //***********************************
 
 Word_UI::Word_UI()
-    : bgf::ConsoleUI<char>("Word Tic-Tac-Toe", "Create a valid three-letter word to win!")
+       : bgf::ConsoleUI<char>(3)
 {
 }
 
