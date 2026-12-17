@@ -1,7 +1,7 @@
 
-#include "../include/BoardGame_Framework.h"
+#include "../../include/BoardGame_Framework.h"
 
-#include "Games/SUS/SUS.h"
+#include "Games/SUS_Tic_Tac_Toe/SUS_Tic_Tac_Toe.h"
 #include "Games/Four_in_a_row/Four_in_a_row.h"
 #include "Games/Five_by_Five_Tic_Tac_Toe/Five_by_Five_Tic_Tac_Toe.h"
 #include "Games/word_Tic_Tac_Toe/word_Tic_Tac_Toe.h"
