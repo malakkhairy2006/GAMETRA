@@ -14,12 +14,16 @@ Four_by_Four_Board::Four_by_Four_Board()
     : bgf::Board<char>(4, 4, ' ')
 {
     // Player 1 starting positions
-    for (int j = 0; j < 4; j++)
-        board[0][j] = 'X';
+    board[0][0] = 'X';
+    board[0][1] = 'X';
+    board[1][0] = 'X';
+    board[1][1] = 'X';
 
     // Player 2 starting positions
-    for (int j = 0; j < 4; j++)
-        board[3][j] = 'O';
+    board[2][2] = 'O';
+    board[2][3] = 'O';
+    board[3][2] = 'O';
+    board[3][3] = 'O';
 }
 
 // check if player has three in a row
@@ -118,7 +122,6 @@ bool Four_by_Four_Board::is_win(const bgf::Player<char>& player) const
 // check التعادل
 bool Four_by_Four_Board::is_draw(const bgf::Player<char>& player) const
 {
-    // check if the next player has no valid moves
     char opponent = (player.get_symbol() == 'X') ? 'O' : 'X';
 
     return get_valid_moves(opponent).empty();
@@ -157,7 +160,6 @@ vector<bgf::Move<char>> Four_by_Four_Board::get_valid_moves(char symbol) const
 
     return moves;
 }
-
 
 // 2. Four_by_Four_UI Class
 //***********************************
@@ -229,8 +231,17 @@ optional<bgf::Move<char>> Four_by_Four_UI::get_human_move(
 
     while (true)
     {
-        cout << player.get_name() << " (" << player.get_symbol() << "), enter the position of the token you want to move (row col): ";
+        cout << player.get_name() << " (" << player.get_symbol()
+            << "), enter the position of the token you want to move (row col): ";
         cin >> from_x >> from_y;
+
+        if (cin.fail())
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Try again.\n";
+            continue;
+        }
 
         cout << "Enter the destination position (row col): ";
         cin >> to_x >> to_y;
