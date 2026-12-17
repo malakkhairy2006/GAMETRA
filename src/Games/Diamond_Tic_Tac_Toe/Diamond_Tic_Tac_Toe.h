@@ -1,0 +1,37 @@
+
+#ifndef DIAMOND_TIC_TAC_TOE_H
+#define DIAMOND_TIC_TAC_TOE_H
+
+#include "BoardGame_Framework.h"
+
+#include <optional>
+#include <vector>
+
+class DiamondBoard : public bgf::Board<char> {
+private:
+    bool is_valid_cell(int row, int col) const;
+
+    bool has_line(char symbol, int length, int direction) const;
+
+public:
+    DiamondBoard();
+
+    bool update_board(const bgf::Move<char>& move) override;
+
+    bool is_win(const bgf::Player<char>& player) const override;
+
+    bool is_draw(const bgf::Player<char>& player) const override;
+
+    std::vector<bgf::Move<char>>
+    get_valid_moves(char symbol) const override;
+};
+
+class DiamondConsoleUI : public bgf::ConsoleUI<char> {
+public:
+    DiamondConsoleUI();
+
+    std::optional<bgf::Move<char>>
+    get_human_move(const bgf::Player<char>& player) override;
+};
+
+#endif
